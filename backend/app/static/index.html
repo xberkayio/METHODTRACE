@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>METHODTRACE</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0d1222;
+        --panel: #151c31;
+        --line: #29324f;
+        --ink: #e8ebf7;
+        --dim: #97a0bf;
+        --violet: #9b8cff;
+        --blue: #5aa9ff;
+        --ok: #4fd1a5;
+        --bad: #ff8a8a
+      }
+
+      :root.light {
+        color-scheme: light;
+        --bg: #f4f6fc;
+        --panel: #fff;
+        --line: #d9deee;
+        --ink: #161c30;
+        --dim: #5c6584;
+        --violet: #5b45d6;
+        --blue: #1668c7;
+        --ok: #08775a;
+        --bad: #b42323
+      }
+
+      * {
+        box-sizing: border-box
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 15px/1.6 "IBM Plex Sans", system-ui, sans-serif
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 22px;
+        border-bottom: 1px solid var(--line)
+      }
+
+      h1 {
+        font-size: 19px;
+        margin: 0
+      }
+
+      h2 {
+        font-size: 14px;
+        margin: 22px 0 8px;
+        color: var(--dim)
+      }
+
+      h2:first-child {
+        margin-top: 0
+      }
+
+      main {
+        display: grid;
+        grid-template-columns: 270px minmax(0, 1fr) 320px;
+        gap: 16px;
+        padding: 16px;
+        align-items: start
+      }
+
+      section {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 18px;
+        min-width: 0
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 10px;
+        margin: 4px 0 10px;
+        background: var(--bg);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        font: inherit
+      }
+
+      button {
+        font: inherit;
+        color: var(--ink);
+        background: none;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px 10px;
+        cursor: pointer
+      }
+
+      button:hover {
+        border-color: var(--violet)
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px
+      }
+
+      #go {
+        width: 100%;
+        background: var(--violet);
+        border: 0;
+        color: var(--bg);
+        font-weight: 700;
+        padding: 11px
+      }
+
+      #go:disabled {
+        opacity: .5
+      }
+
+      #keys {
+        margin-bottom: 8px
+      }
+
+      #keys button {
+        min-width: 44px
+      }
+
+      #preview {
+        min-height: 64px
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px
+      }
+
+      .math {
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 4px 0
+      }
+
+      .big {
+        font-size: 1.35em
+      }
+
+      ol {
+        padding-left: 22px
+      }
+
+      li {
+        margin: 0 0 12px;
+        overflow-x: auto;
+        overflow-y: hidden
+      }
+
+      li::marker {
+        color: var(--violet);
+        font-weight: 700
+      }
+
+      .answer {
+        border-left: 3px solid var(--violet);
+        padding-left: 14px
+      }
+
+      .badge {
+        display: inline-block;
+        border: 1px solid;
+        border-radius: 20px;
+        padding: 1px 12px;
+        font-weight: 500
+      }
+
+      .VERIFIED {
+        color: var(--ok)
+      }
+
+      .PARTIALLY {
+        color: var(--blue)
+      }
+
+      .NOT,
+      .err {
+        color: var(--bad)
+      }
+
+      .branch {
+        margin-left: 12px;
+        border-left: 2px solid var(--line);
+        padding: 4px 0 4px 16px;
+        position: relative
+      }
+
+      .branch:before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 23px;
+        width: 14px;
+        border-top: 2px solid var(--line)
+      }
+
+      .branch button {
+        width: 100%;
+        text-align: left;
+        color: var(--dim)
+      }
+
+      .branch.on {
+        border-color: var(--violet)
+      }
+
+      .branch.on:before {
+        border-color: var(--violet)
+      }
+
+      .branch.on button {
+        color: var(--ink);
+        border-color: var(--violet)
+      }
+
+      .branch button[aria-pressed=true] {
+        background: var(--bg);
+        border-width: 2px
+      }
+
+      @media(max-width:1050px) {
+        main {
+          grid-template-columns: 1fr
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <h1>METHODTRACE</h1><button id="theme">Light / dark</button>
+    </header>
+    <main>
+      <section>
+        <form id="f">
+          <label for="expr">Integral</label><input id="expr" value="∫ x·e^(x²) dx" autocomplete="off" spellcheck="false" required>
+          <div class="chips" id="keys"></div>
+          <div id="preview" class="math big" aria-live="polite"></div>
+          <label>Integral type<select id="kind">
+              <option value="indefinite">Indefinite</option>
+              <option value="definite">Definite</option>
+            </select></label>
+          <div id="bounds" hidden><label>Lower bound<input id="lower" value="0"></label><label>Upper bound<input id="upper" value="pi"></label></div>
+          <button id="go">Analyze</button>
+        </form>
+        <h2>Examples</h2>
+        <div class="chips" id="examples"></div>
+        <h2>History</h2>
+        <div class="chips" id="history"></div>
+      </section>
+      <section id="center" aria-live="polite">Enter an integrand and select Analyze.</section>
+      <section>
+        <h2>Decision tree</h2>
+        <div id="tree" class="math">Appears after analysis.</div>
+        <div id="evidence"></div>
+        <h2>Method ranking</h2>
+        <div id="rank">No methods yet.</div>
+      </section>
+    </main>
+    <script>
+      const $ = id => document.getElementById(id);
+      const el = (tag, text, cls) => {
+        const e = document.createElement(tag);
+        if (text != null) e.textContent = text;
+        if (cls) e.className = cls;
+        return e
+      };
+
+      function math(tex, cls, block = true) {
+        const e = el(block ? 'div' : 'span', tex, cls);
+        if (window.katex) katex.render(tex, e, {
+          displayMode: block,
+          throwOnError: false
+        });
+        return e
+      }
+
+      function rich(tag, text) {
+        const e = el(tag);
+        text.split('$').forEach((s, i) => e.append(i % 2 ? math(s, '', false) : s));
+        return e
+      }
+      const load = () => {
+        try {
+          return JSON.parse(localStorage.mt || '[]')
+        } catch {
+          return []
+        }
+      };
+
+      function chips(box, list) {
+        $(box).replaceChildren(...list.map(t => {
+          const b = el('button', t);
+          b.type = 'button';
+          b.onclick = () => {
+            $('expr').value = t;
+            $('f').requestSubmit()
+          };
+          return b
+        }))
+      }
+      chips('examples', ['∫ x·e^(x²) dx', '∫ x cos(x) dx', '∫ 1/(x²−1) dx', '∫ sin(x) cos(x) dx', '∫ ln(x) dx', '∫₀^π sin(x) dx']);
+      chips('history', load());
+      $('kind').onchange = () => $('bounds').hidden = $('kind').value !== 'definite';
+      $('theme').onclick = () => {
+        const on = document.documentElement.classList.toggle('light');
+        try {
+          localStorage.mtTheme = on ? 'light' : ''
+        } catch {}
+      };
+      try {
+        if (localStorage.mtTheme) document.documentElement.classList.add('light')
+      } catch {}
+
+      function solution(d, m) {
+        const c = $('center');
+        c.replaceChildren(el('h2', 'Problem'), math(d.problem_latex, 'math big'));
+        d.warnings.forEach(w => c.append(el('p', w, 'err')));
+        if (m) {
+          c.append(el('h2', m.name + (m.name === d.recommended ? ' (recommended)' : ' (alternative)')), el('p', m.explanation));
+          const o = el('ol');
+          o.append(...m.steps.map(s => rich('li', s)));
+          c.append(o)
+        }
+        const tex = m && m.name !== d.recommended ? m.latex + (d.value === null ? ' + C' : '') : (d.value_latex || d.result_latex);
+        const status = m ? m.verification : d.verification;
+        if (tex) {
+          const a = el('div', null, 'answer');
+          a.append(el('h2', d.value_latex ? 'Value' : 'Antiderivative'), math(tex, 'math big'));
+          c.append(a)
+        }
+        c.append(el('p', status, 'badge ' + status.split(' ')[0]))
+      }
+
+      function show(d) {
+        const pick = name => {
+          const n = d.tree.nodes.find(n => n.id === name),
+            m = d.methods.find(m => m.name === name);
+          $('evidence').replaceChildren(el('h2', 'Evidence: ' + name), ...n.evidence.map(s => rich('p', s)));
+          [...$('tree').querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed', b.dataset.n === name));
+          if (m) solution(d, m)
+        };
+        $('tree').replaceChildren(math(d.problem_latex, '', false), ...d.tree.nodes.slice(1).map(n => {
+          const w = el('div', null, 'branch' + (n.applicable ? ' on' : '')),
+            b = el('button', n.label + (n.applicable ? '' : ' (no match)'));
+          b.dataset.n = n.id;
+          b.onclick = () => pick(n.id);
+          w.append(b);
+          return w
+        }));
+        $('rank').replaceChildren(...d.methods.map(m => {
+          const b = el('button', `${m.name}: ${m.score}`);
+          b.onclick = () => pick(m.name);
+          return b
+        }));
+        if (!d.methods.length) $('rank').textContent = 'No rule matched.';
+        $('evidence').replaceChildren();
+        solution(d, null);
+        if (d.recommended) pick(d.recommended)
+      }
+      $('f').onsubmit = async e => {
+        e.preventDefault();
+        $('go').disabled = true;
+        $('center').textContent = 'Analyzing…';
+        const body = {
+          expression: $('expr').value,
+          kind: $('kind').value
+        };
+        if (body.kind === 'definite') {
+          body.lower = $('lower').value;
+          body.upper = $('upper').value
+        }
+        try {
+          const r = await fetch('/api/v1/integrals/analyze', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+          });
+          const d = await r.json();
+          if (!r.ok) throw Error(typeof d.detail === 'string' ? d.detail : 'Check the input fields.');
+          show(d);
+          const h = [body.expression, ...load().filter(t => t !== body.expression)].slice(0, 8);
+          try {
+            localStorage.mt = JSON.stringify(h)
+          } catch {}
+          chips('history', h)
+        } catch (err) {
+          $('center').replaceChildren(el('p', err.message, 'err'));
+          $('tree').textContent = 'Appears after analysis.';
+          $('evidence').replaceChildren();
+          $('rank').textContent = 'No methods yet.'
+        }
+        $('go').disabled = false
+      };
+      const keys = [
+        ['∫', '∫ '],
+        ['∫ₐᵇ', '∫_(0)^(1) '],
+        ['dx', ' dx'],
+        ['x', 'x'],
+        ['x²', '²'],
+        ['xⁿ', '^()', 1],
+        ['eˣ', 'e^()', 1],
+        ['√', '√()', 1],
+        ['a/b', '()/()', 4],
+        ['( )', '()', 1],
+        ['π', 'π'],
+        ['sin', 'sin()', 1],
+        ['cos', 'cos()', 1],
+        ['ln', 'ln()', 1]
+      ];
+      $('keys').replaceChildren(...keys.map(([label, text, back = 0]) => {
+        const b = el('button', label);
+        b.type = 'button';
+        b.onclick = () => {
+          const i = $('expr');
+          i.setRangeText(text, i.selectionStart, i.selectionEnd, 'end');
+          i.selectionStart = i.selectionEnd = i.selectionEnd - back;
+          i.focus();
+          later()
+        };
+        return b
+      }));
+      let timer, seq = 0;
+
+      function later() {
+        clearTimeout(timer);
+        timer = setTimeout(draw, 250)
+      }
+      async function draw() {
+          const n = ++seq,
+            body = {
+              expression: $('expr').value,
+              kind: $('kind').value,
+              lower: $('lower').value,
+              upper: $('upper').value
+            };
+          try {
+            const r = await fetch('/api/v1/preview', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(body)
+              }),
+              d = await r.json();
+            if (n !== seq) return;
+            $('preview').replaceChildren(r.ok ? math(d.latex) : el('small', typeof d.detail === 'string' ? d.detail : 'Check the input.', 'err'))
+          } catch {
+            $('preview').textContent = ''
+          }
+        }
+        ['expr', 'lower', 'upper', 'kind'].forEach(id => $(id).addEventListener('input', later));
+      $('examples').addEventListener('click', later);
+      $('history').addEventListener('click', later);
+      draw();
+    </script>
+  </body>
+
+</html>
