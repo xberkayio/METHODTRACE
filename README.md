@@ -82,10 +82,6 @@ python -m pytest
 - Improper integrals are not supported.
 - There is no computation timeout, so add one before deploying publicly.
 
-## 📄 License
-
-MIT
-
 # With ![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
 
 ## 💰 You can help me by Donating
